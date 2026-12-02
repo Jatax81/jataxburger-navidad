@@ -52,6 +52,7 @@ const items = document.querySelector("#order-items");
 const checkout = document.querySelector("#checkout");
 const count = document.querySelector("#count");
 let quantities = {};
+let preferredBurgerSize = "mini";
 
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey));
@@ -66,12 +67,14 @@ function whatsapp(message) {
 }
 
 function renderCards(filter) {
-  const visible = combos.filter(combo => filter === "todos" || combo.type === filter);
+  const visible = filter === "hamburguesas"
+    ? combos.filter(combo => combo.burgers)
+    : combos.filter(combo => filter === "todos" || combo.type === filter);
   cards.innerHTML = visible.map(combo => `
-    <article class="card">
-      <img src="assets/${combo.photo}.webp" alt="" loading="lazy" width="640" height="420">
+    <article class="card" id="combo-${combo.id}">
+      <img src="assets/${combo.id === "reno" && preferredBurgerSize === "normal" ? "normal" : combo.photo}.webp" alt="" loading="lazy" width="640" height="420">
       <div class="card-body">
-        <h3>${combo.name}</h3>
+        <h3 tabindex="-1">${combo.name}</h3>
         <p>${combo.meal}</p>
         <p class="included">${combo.drinks === 1 ? "1 bebida y 1 detalle de caramelos" : `${combo.drinks} bebidas y ${combo.drinks} detalles de caramelos`}</p>
         <div class="card-options">
@@ -80,7 +83,7 @@ function renderCards(filter) {
               ${combo.burgers === 1 ? "Tamaño de hamburguesa" : "Tamaño de las hamburguesas"}
               <select id="size-${combo.id}" aria-label="Tamaño de las hamburguesas de ${combo.name}">
                 ${Array.from({length: combo.burgers + 1}, (_, regulars) =>
-                  `<option value="${regulars}">${burgerLabel(combo.burgers, regulars)}</option>`
+                  `<option value="${regulars}" ${regulars === (preferredBurgerSize === "normal" ? combo.burgers : 0) ? "selected" : ""}>${burgerLabel(combo.burgers, regulars)}</option>`
                 ).join("")}
               </select>
             </label>` : ""}
@@ -130,13 +133,28 @@ function changeQuantity(id, amount, keepFocus = false) {
   return quantity;
 }
 
-document.querySelector(".filters").addEventListener("click", event => {
-  const button = event.target.closest("[data-filter]");
-  if (!button) return;
-  for (const filter of document.querySelectorAll("[data-filter]")) {
-    filter.setAttribute("aria-pressed", String(filter === button));
+const filters = document.querySelector(".filters");
+
+function showCategory(category) {
+  for (const filter of filters.querySelectorAll("[data-filter]")) {
+    filter.setAttribute("aria-pressed", String(filter.dataset.filter === category));
   }
-  renderCards(button.dataset.filter);
+  renderCards(category);
+}
+
+filters.addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (button) showCategory(button.dataset.filter);
+});
+
+document.querySelector("#tamanos").addEventListener("click", event => {
+  const option = event.target.closest("[data-size-choice]");
+  if (!option) return;
+  event.preventDefault();
+  preferredBurgerSize = option.dataset.sizeChoice;
+  showCategory("hamburguesas");
+  document.querySelector("#menu-title").focus({preventScroll: true});
+  document.querySelector("#combos").scrollIntoView();
 });
 
 cards.addEventListener("change", event => {
@@ -172,5 +190,94 @@ order.addEventListener("click", event => { if (event.target === order) order.clo
 document.querySelector("#party-link").href = whatsapp("¡Hola, JataxBurger! Quisiera cotizar combos navideños para una fiesta. Fecha: __. Número de niños: __. Hamburguesas (normales o mini): __. Bebidas (cola o jugo): __. Sector: __.");
 document.querySelector("#contact-link").href = whatsapp("¡Hola, JataxBurger! Quisiera información sobre los combos navideños.");
 
+const showcase = document.querySelector("#destacados");
+const slide = document.querySelector("#combo-slide");
+const play = document.querySelector("#combo-play");
+const announcement = document.querySelector("#combo-announcement");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let slideIndex = 0;
+let rotating = !reducedMotion.matches;
+let showcaseVisible = false;
+let hoveringSlide = false;
+let timer;
+
+function renderSlide() {
+  const {id, name, photo, meal} = combos[slideIndex];
+  slide.setAttribute("aria-label", `${slideIndex + 1} de ${combos.length}`);
+  slide.innerHTML = `
+    <img src="assets/${photo}.webp" alt="" width="640" height="420">
+    <div class="slide-copy">
+      <h3>${name}</h3>
+      <p>${meal}</p>
+      <a class="primary" href="#combo-${id}" data-view-combo="${id}">Elegir este combo</a>
+    </div>`;
+}
+
+function scheduleSlide() {
+  clearTimeout(timer);
+  play.textContent = rotating ? "Pausar" : "Reproducir";
+  play.setAttribute("aria-label", rotating ? "Pausar carrusel" : "Reproducir carrusel");
+  if (!rotating || !showcaseVisible || hoveringSlide || document.hidden) return;
+  timer = setTimeout(() => moveSlide(1), 5000);
+}
+
+function moveSlide(step) {
+  slideIndex = (slideIndex + step + combos.length) % combos.length;
+  renderSlide();
+  scheduleSlide();
+}
+
+showcase.addEventListener("click", event => {
+  const step = event.target.closest("[data-combo-step]");
+  const link = event.target.closest("[data-view-combo]");
+  if (step) {
+    rotating = false;
+    moveSlide(Number(step.dataset.comboStep));
+    announcement.textContent = `${combos[slideIndex].name}, combo ${slideIndex + 1} de ${combos.length}`;
+  }
+  if (link) {
+    event.preventDefault();
+    const id = link.dataset.viewCombo;
+    if (!document.querySelector(`#combo-${id}`)) showCategory("todos");
+    const card = document.querySelector(`#combo-${id}`);
+    card.querySelector("h3").focus({preventScroll: true});
+    card.scrollIntoView({block: "start"});
+  }
+});
+
+play.addEventListener("click", () => {
+  rotating = !rotating;
+  scheduleSlide();
+});
+
+slide.addEventListener("focusin", () => {
+  rotating = false;
+  scheduleSlide();
+});
+
+slide.addEventListener("mouseenter", () => {
+  hoveringSlide = true;
+  scheduleSlide();
+});
+
+slide.addEventListener("mouseleave", () => {
+  hoveringSlide = false;
+  scheduleSlide();
+});
+
+reducedMotion.addEventListener("change", event => {
+  if (event.matches) rotating = false;
+  scheduleSlide();
+});
+
+document.addEventListener("visibilitychange", scheduleSlide);
+
+new IntersectionObserver(([entry]) => {
+  showcaseVisible = entry.isIntersecting;
+  scheduleSlide();
+}, {threshold: 0.25}).observe(showcase);
+
+renderSlide();
+scheduleSlide();
 renderCards("todos");
 renderOrder();

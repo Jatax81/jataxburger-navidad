@@ -14,7 +14,7 @@
 <header class="topbar">
   <div class="shell top-inner">
     <a class="brand" href="#" aria-label="JataxBurger, inicio"><img src="assets/logo.webp" alt=""><span><b>Jatax</b>Burger</span></a>
-    <nav aria-label="Menú principal"><a href="#combos">Combos</a><a href="#fiestas">Fiestas</a></nav>
+    <nav aria-label="Menú principal"><a href="#tamanos">Tamaños</a><a href="#combos">Combos</a><a href="#fiestas">Fiestas</a></nav>
     <button class="cart-open" type="button" data-open>Mi pedido <span id="count">0</span></button>
   </div>
 </header>
@@ -30,11 +30,40 @@
       <div class="hero-photo"><img src="assets/hero.webp" alt="Mini hamburguesa con papas fritas, cola y caramelos en una mesa navideña" fetchpriority="high"></div>
     </div>
   </section>
+  <section class="size-guide shell" id="tamanos" aria-labelledby="size-title">
+    <div class="section-heading">
+      <h2 id="size-title">Elige el tamaño de tu hamburguesa</h2>
+      <p>En cada combo con hamburguesa puedes elegir tamaño normal o mini. Si el combo trae dos, puedes pedir una de cada tamaño.</p>
+    </div>
+    <div class="size-grid">
+      <article class="size-card">
+        <img src="assets/normal.webp" alt="Hamburguesa de tamaño normal con papas fritas" loading="lazy" width="640" height="420">
+        <div><h3>Hamburguesa normal</h3><p>Tamaño regular.</p><a class="size-link" href="#combos" data-size-choice="normal">Ver combos con normales</a></div>
+      </article>
+      <article class="size-card">
+        <img src="assets/hero.webp" alt="Hamburguesa mini con papas fritas" loading="lazy" width="640" height="420">
+        <div><h3>Mini hamburguesa</h3><p>Porción pequeña para los peques.</p><a class="size-link" href="#combos" data-size-choice="mini">Ver combos con minis</a></div>
+      </article>
+    </div>
+  </section>
+  <section class="combo-showcase shell" id="destacados" aria-labelledby="showcase-title" aria-roledescription="carrusel">
+    <div class="showcase-head">
+      <h2 id="showcase-title">Descubre nuestros combos</h2>
+      <div class="showcase-controls" aria-label="Controles del carrusel">
+        <button type="button" id="combo-play" aria-controls="combo-slide">Pausar</button>
+        <button type="button" data-combo-step="-1" aria-label="Combo anterior" aria-controls="combo-slide">Anterior</button>
+        <button type="button" data-combo-step="1" aria-label="Combo siguiente" aria-controls="combo-slide">Siguiente</button>
+      </div>
+    </div>
+    <div class="combo-slide" id="combo-slide" role="group" aria-roledescription="diapositiva"></div>
+    <p class="sr-only" id="combo-announcement" role="status"></p>
+  </section>
   <section class="menu shell" id="combos" aria-labelledby="menu-title">
     <div class="menu-head">
-      <div><h2 id="menu-title">Combos navideños</h2><p>Mezcla los que quieras en un solo pedido.</p></div>
+      <div><h2 id="menu-title" tabindex="-1">Combos navideños</h2><p>Mezcla los que quieras en un solo pedido.</p></div>
       <div class="filters" aria-label="Filtrar combos">
         <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-filter="hamburguesas" aria-pressed="false">Hamburguesas</button>
         <button type="button" data-filter="individual" aria-pressed="false">Individuales</button>
         <button type="button" data-filter="compartir" aria-pressed="false">Para compartir</button>
       </div>
