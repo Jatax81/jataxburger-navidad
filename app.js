@@ -1,11 +1,48 @@
 const combos = [
-  { id: "reno", name: "Mini Burger Reno", type: "individual", photo: "hero", meal: "1 mini hamburguesa a la parrilla con queso y papas fritas.", drinks: 1 },
+  { id: "reno", name: "Burger Reno", type: "individual", photo: "hero", meal: "1 hamburguesa a la parrilla con queso y papas fritas.", burgers: 1, drinks: 1 },
   { id: "trineo", name: "Mini Hot Dog Trineo", type: "individual", photo: "hotdog", meal: "1 mini hot dog con papas fritas.", drinks: 1 },
   { id: "duende", name: "Salchipapas Duende", type: "individual", photo: "salchi", meal: "1 porción infantil de papas fritas con salchicha en rodajas.", drinks: 1 },
-  { id: "doble", name: "Doble Mini Noel", type: "individual", photo: "sliders", meal: "2 mini hamburguesas a la parrilla con queso y papas fritas.", drinks: 1 },
-  { id: "duo", name: "Dúo Navideño", type: "compartir", photo: "duo", meal: "1 mini hamburguesa, 1 mini hot dog y 2 porciones de papas fritas.", drinks: 2 },
-  { id: "fiesta", name: "Caja Fiesta", type: "compartir", photo: "fiesta", meal: "2 mini hamburguesas, 2 mini hot dogs, 4 porciones de papas fritas y 1 salchipapa al centro.", drinks: 4 }
+  { id: "doble", name: "Doble Burger Noel", type: "individual", photo: "sliders", meal: "2 hamburguesas a la parrilla con queso y papas fritas.", burgers: 2, drinks: 1 },
+  { id: "duo", name: "Dúo Navideño", type: "compartir", photo: "duo", meal: "1 hamburguesa, 1 mini hot dog y 2 porciones de papas fritas.", burgers: 1, drinks: 2 },
+  { id: "fiesta", name: "Caja Fiesta", type: "compartir", photo: "fiesta", meal: "2 hamburguesas, 2 mini hot dogs, 4 porciones de papas fritas y 1 salchipapa al centro.", burgers: 2, drinks: 4 }
 ];
+
+function portionLabel(count, singular, plural) {
+  if (count === 0) return "";
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function drinkLabel(drinks, juices) {
+  return [
+    portionLabel(drinks - juices, "cola", "colas"),
+    portionLabel(juices, "jugo", "jugos")
+  ].filter(Boolean).join(" + ");
+}
+
+function burgerLabel(burgers, regulars) {
+  return [
+    portionLabel(burgers - regulars, "hamburguesa mini", "hamburguesas mini"),
+    portionLabel(regulars, "hamburguesa normal", "hamburguesas normales")
+  ].filter(Boolean).join(" + ");
+}
+
+function variantKey(id, regulars, juices) {
+  // Keep the previous standalone Hamburguesa Normal selections in saved carts.
+  const sizeKey = id === "reno" && regulars === 1 ? "normal" : id;
+  const burgerKey = regulars && sizeKey === id ? `${id}-normal-${regulars}` : sizeKey;
+  return juices ? `${burgerKey}-jugo-${juices}` : burgerKey;
+}
+
+const variants = combos.flatMap(({id, name, burgers = 0, drinks}) =>
+  Array.from({length: burgers + 1}, (_, regulars) =>
+    Array.from({length: drinks + 1}, (_, juices) => ({
+      key: variantKey(id, regulars, juices),
+      name,
+      details: [burgerLabel(burgers, regulars), drinkLabel(drinks, juices)].filter(Boolean).join(" · ")
+    }))
+  ).flat()
+);
+const variantsByKey = Object.fromEntries(variants.map(variant => [variant.key, variant]));
 
 const phone = "593958700543";
 const storageKey = "jataxburger-navidad-pedido-v1";
@@ -18,9 +55,9 @@ let quantities = {};
 
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey));
-  for (const {id} of combos) {
-    const quantity = stored?.[id];
-    if (Number.isInteger(quantity) && quantity > 0 && quantity <= 99) quantities[id] = quantity;
+  for (const {key} of variants) {
+    const quantity = stored?.[key];
+    if (Number.isInteger(quantity) && quantity > 0 && quantity <= 99) quantities[key] = quantity;
   }
 } catch {}
 
@@ -36,7 +73,26 @@ function renderCards(filter) {
       <div class="card-body">
         <h3>${combo.name}</h3>
         <p>${combo.meal}</p>
-        <p class="included">${combo.drinks === 1 ? "1 cola y 1 detalle de caramelos" : `${combo.drinks} colas y ${combo.drinks} detalles de caramelos`}</p>
+        <p class="included">${combo.drinks === 1 ? "1 bebida y 1 detalle de caramelos" : `${combo.drinks} bebidas y ${combo.drinks} detalles de caramelos`}</p>
+        <div class="card-options">
+          ${combo.burgers ? `
+            <label class="drink-choice" for="size-${combo.id}">
+              ${combo.burgers === 1 ? "Tamaño de hamburguesa" : "Tamaño de las hamburguesas"}
+              <select id="size-${combo.id}" aria-label="Tamaño de las hamburguesas de ${combo.name}">
+                ${Array.from({length: combo.burgers + 1}, (_, regulars) =>
+                  `<option value="${regulars}">${burgerLabel(combo.burgers, regulars)}</option>`
+                ).join("")}
+              </select>
+            </label>` : ""}
+          <label class="drink-choice" for="drink-${combo.id}">
+            ${combo.drinks === 1 ? "Elige tu bebida" : "Elige tus bebidas"}
+            <select id="drink-${combo.id}" aria-label="Bebidas de ${combo.name}">
+              ${Array.from({length: combo.drinks + 1}, (_, juices) =>
+                `<option value="${juices}">${drinkLabel(combo.drinks, juices)}</option>`
+              ).join("")}
+            </select>
+          </label>
+        </div>
         <button type="button" class="add" data-add="${combo.id}" aria-label="Añadir ${combo.name}">Añadir al pedido <span aria-hidden="true">+</span></button>
       </div>
     </article>`).join("");
@@ -44,18 +100,18 @@ function renderCards(filter) {
 }
 
 function renderOrder(focusId, focusChange) {
-  const selected = combos.filter(({id}) => quantities[id]);
-  count.textContent = selected.reduce((total, {id}) => total + quantities[id], 0);
-  items.innerHTML = selected.length ? selected.map(({id, name}) => `
-    <div class="order-line"><strong>${name}</strong><div class="stepper">
-      <button type="button" data-id="${id}" data-change="-1" aria-label="Quitar una unidad de ${name}">−</button>
-      <span>${quantities[id]}</span>
-      <button type="button" data-id="${id}" data-change="1" aria-label="Añadir una unidad de ${name}">+</button>
+  const selected = variants.filter(({key}) => quantities[key]);
+  count.textContent = selected.reduce((total, {key}) => total + quantities[key], 0);
+  items.innerHTML = selected.length ? selected.map(({key, name, details}) => `
+    <div class="order-line"><div><strong>${name}</strong><p class="order-drinks">${details}</p></div><div class="stepper">
+      <button type="button" data-id="${key}" data-change="-1" aria-label="Quitar una unidad de ${name} con ${details}">−</button>
+      <span>${quantities[key]}</span>
+      <button type="button" data-id="${key}" data-change="1" aria-label="Añadir una unidad de ${name} con ${details}">+</button>
     </div></div>`).join("") : '<p class="order-note">Tu pedido está vacío. Agrega los combos que quieras.</p>';
   checkout.hidden = selected.length === 0;
   if (selected.length) {
-    const details = selected.map(({id, name}) => `• ${quantities[id]} × ${name}`);
-    checkout.href = whatsapp(["¡Hola, JataxBurger! Quisiera cotizar este pedido navideño:", ...details, "", "¿Me confirman el precio, la disponibilidad y las opciones de entrega?"].join("\n"));
+    const orderLines = selected.map(({key, name, details}) => `• ${quantities[key]} × ${name} (${details} por combo)`);
+    checkout.href = whatsapp(["¡Hola, JataxBurger! Quisiera cotizar este pedido navideño:", ...orderLines, "", "¿Me confirman el precio, la disponibilidad y las opciones de entrega?"].join("\n"));
   } else {
     checkout.removeAttribute("href");
   }
@@ -83,14 +139,23 @@ document.querySelector(".filters").addEventListener("click", event => {
   renderCards(button.dataset.filter);
 });
 
+cards.addEventListener("change", event => {
+  if (event.target.id !== "size-reno") return;
+  const image = event.target.closest(".card").querySelector("img");
+  image.src = event.target.value === "1" ? "assets/normal.webp" : "assets/hero.webp";
+});
+
 let toastTimer;
 cards.addEventListener("click", event => {
   const button = event.target.closest("[data-add]");
   if (!button) return;
-  const {id, name} = combos.find(combo => combo.id === button.dataset.add);
-  const quantity = changeQuantity(id, 1);
+  const id = button.dataset.add;
+  const regulars = Number(document.querySelector(`#size-${id}`)?.value ?? 0);
+  const juices = Number(document.querySelector(`#drink-${id}`).value);
+  const {key, name, details} = variantsByKey[variantKey(id, regulars, juices)];
+  const quantity = changeQuantity(key, 1);
   const toast = document.querySelector("#toast");
-  toast.textContent = `${name} · ${quantity} en tu pedido`;
+  toast.textContent = `${name} con ${details} · ${quantity} en tu pedido`;
   toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
@@ -104,7 +169,7 @@ items.addEventListener("click", event => {
 document.querySelector("[data-open]").addEventListener("click", () => order.showModal());
 document.querySelector("#continue").addEventListener("click", () => order.close());
 order.addEventListener("click", event => { if (event.target === order) order.close(); });
-document.querySelector("#party-link").href = whatsapp("¡Hola, JataxBurger! Quisiera cotizar combos navideños para una fiesta. Fecha: __. Número de niños: __. Sector: __.");
+document.querySelector("#party-link").href = whatsapp("¡Hola, JataxBurger! Quisiera cotizar combos navideños para una fiesta. Fecha: __. Número de niños: __. Hamburguesas (normales o mini): __. Bebidas (cola o jugo): __. Sector: __.");
 document.querySelector("#contact-link").href = whatsapp("¡Hola, JataxBurger! Quisiera información sobre los combos navideños.");
 
 renderCards("todos");

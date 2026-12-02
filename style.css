@@ -50,6 +50,12 @@ h1 em{font-style:normal;color:var(--banner-gold)}
 .card h3{font-size:1.33rem;letter-spacing:-.03em}
 .card-body p:not(.included){color:var(--muted)}
 .card .included{color:#6e2924;font-size:.9rem;font-weight:750;margin-bottom:.5rem}
+.card-options{display:grid;gap:.6rem;margin-top:auto;margin-bottom:.35rem}
+.drink-choice{display:grid;gap:.26rem;color:var(--ink);font-size:.9rem;font-weight:650}
+.drink-choice select{width:100%;min-height:2.75rem;appearance:none;background:linear-gradient(45deg,transparent 50%,var(--pine) 50%) right 1.14rem center/5px 5px no-repeat,linear-gradient(135deg,var(--pine) 50%,transparent 50%) right .83rem center/5px 5px no-repeat,#fffdf7;color:var(--ink);border:1px solid #c9d4c6;border-radius:.45rem;padding:.5rem 2rem .5rem .7rem;font:inherit}
+.drink-choice select:focus-visible{outline:3px solid #d8892c;outline-offset:3px}
+.order-drinks{color:var(--muted);font-size:.9rem}
+.stepper{flex-shrink:0}
 .add{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-top:auto;border:1px solid #c9d4c6;border-radius:.45rem;background:#edf1e7;color:var(--pine);padding:.5rem .75rem;min-height:2.75rem;font-weight:750;text-align:left}
 .add:hover{background:#dae5d8}
 .add span{font-size:1.28rem;line-height:1}
