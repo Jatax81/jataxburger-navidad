@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111b33">
-<meta name="description" content="Combos navideños desde $5. Arma tu combo de hamburguesa normal o mini con papas fritas y cola o jugo. Haz tu pedido por WhatsApp.">
+<meta name="description" content="Burger Reno a $5 para escuelas y colegios. Incluye hamburguesa normal o mini, papas fritas, cola o jugo y un detalle de caramelos. Solicita tu pedido por WhatsApp.">
 <title>Navidad en JataxBurger | Combos navideños</title>
 <link rel="icon" href="assets/logo.webp">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
 <header class="topbar">
   <div class="shell top-inner">
     <a class="brand" href="#" aria-label="JataxBurger, inicio"><img src="assets/logo.webp" alt=""><span><b>Jatax</b>Burger</span></a>
-    <nav aria-label="Menú principal"><a href="#tamanos">Tamaños</a><a href="#combos">Combos</a><a href="#fiestas">Fiestas</a></nav>
+    <nav aria-label="Menú principal"><a href="#tamanos">Tamaños</a><a href="#combos">Combos</a><a href="#fiestas">Pedidos grupales</a></nav>
     <button class="cart-open" type="button" data-open>Mi pedido <span id="count">0</span></button>
   </div>
 </header>
@@ -24,8 +24,11 @@
       <div class="hero-copy">
         <p class="edition"><span aria-hidden="true">✦</span> Edición navideña</p>
         <h1 id="title">Navidad en<br><em>JataxBurger</em></h1>
-        <p class="hero-desc">Elige hamburguesas normales o mini. También tenemos mini hot dogs y salchipapas. Todos los combos incluyen cola o jugo y un detalle de caramelos.</p>
-        <a class="primary" href="#combo-reno" data-view-combo="reno">Arma tu combo por $5</a>
+        <p class="hero-desc"><strong>Burger Reno a $5 por estudiante.</strong> El combo navideño para escuelas y colegios incluye hamburguesa normal o mini, papas fritas, cola o jugo y un detalle de caramelos.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#combo-reno" data-view-combo="reno">Arma tu Burger Reno por $5</a>
+          <a class="hero-group-link" href="#fiestas">Pedidos para escuelas y colegios</a>
+        </div>
       </div>
       <div class="hero-photo"><img src="assets/hero.webp" alt="Mini hamburguesa con papas fritas, cola y caramelos en una mesa navideña" fetchpriority="high"></div>
     </div>
@@ -73,8 +76,14 @@
     <p class="menu-note">Fotos referenciales. Consulta por WhatsApp la disponibilidad y el precio de los combos por cotizar.</p>
   </section>
   <section id="fiestas" class="parties shell" aria-labelledby="party-title">
-    <div><h2 id="party-title">¿Organizas una fiesta?</h2><p>Arma un pedido para tu novena, reunión familiar o celebración escolar. Indícanos cuántos niños son y si necesitas servicio a domicilio.</p></div>
-    <a class="primary" id="party-link" target="_blank" rel="noopener noreferrer">Cotizar por WhatsApp</a>
+    <div>
+      <h2 id="party-title">Burger Reno para escuelas y colegios</h2>
+      <p><strong>$5 por combo.</strong> Pídelo para tu agasajo navideño, novena o fiesta de fin de año. Cuéntanos cuántos combos necesitas, la fecha y el sector de entrega.</p>
+    </div>
+    <div class="group-actions">
+      <a class="primary" id="school-link" target="_blank" rel="noopener noreferrer">Cotizar pedido escolar</a>
+      <a class="hero-group-link" id="party-link" target="_blank" rel="noopener noreferrer">Cotizar otra celebración</a>
+    </div>
   </section>
 </main>
 <footer><div class="shell footer-inner"><strong>JataxBurger</strong><a id="contact-link" target="_blank" rel="noopener noreferrer">Pedidos por WhatsApp · 095 870 0543</a></div></footer>

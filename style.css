@@ -136,3 +136,9 @@ footer{background:#10281f;color:var(--cream)}
 .combo-price{flex-shrink:0;color:var(--red);font-size:.9rem;font-weight:800}
 .slide-copy .slide-price{color:var(--banner-gold);font-weight:800}
 .order-subtotal{margin-top:1rem;padding-top:.65rem;border-top:1px solid var(--line);font-weight:800}
+
+.hero-desc strong{color:var(--banner-gold)}
+.hero-actions,.group-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem}
+.group-actions{flex-shrink:0;flex-direction:column;align-items:flex-start}
+.hero-group-link{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--banner-white);font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+.hero-group-link:hover{color:var(--banner-gold)}

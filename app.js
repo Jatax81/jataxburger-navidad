@@ -202,6 +202,16 @@ items.addEventListener("click", event => {
 document.querySelector("[data-open]").addEventListener("click", () => order.showModal());
 document.querySelector("#continue").addEventListener("click", () => order.close());
 order.addEventListener("click", event => { if (event.target === order) order.close(); });
+const schoolCombo = combos.find(({id}) => id === "reno");
+document.querySelector("#school-link").href = whatsapp([
+  `¡Hola, JataxBurger! Quisiera un pedido escolar del combo ${schoolCombo.name} a ${dollars.format(schoolCombo.price)} por unidad.`,
+  "Escuela o colegio: __",
+  "Fecha del evento: __",
+  "Cantidad de combos: __",
+  "Hamburguesas normales o mini: __",
+  "Cola o jugo: __",
+  "Sector de entrega: __"
+].join("\n"));
 document.querySelector("#party-link").href = whatsapp("¡Hola, JataxBurger! Quisiera cotizar combos navideños para una fiesta. Fecha: __. Número de niños: __. Hamburguesas (normales o mini): __. Bebidas (cola o jugo): __. Sector: __.");
 document.querySelector("#contact-link").href = whatsapp("¡Hola, JataxBurger! Quisiera información sobre los combos navideños.");
 
