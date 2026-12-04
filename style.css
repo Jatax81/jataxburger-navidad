@@ -131,3 +131,8 @@ footer{background:#10281f;color:var(--cream)}
   .size-link{line-height:1.35}
   .showcase-controls button{padding-inline:.62rem}
 }
+
+.card-title{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.combo-price{flex-shrink:0;color:var(--red);font-size:.9rem;font-weight:800}
+.slide-copy .slide-price{color:var(--banner-gold);font-weight:800}
+.order-subtotal{margin-top:1rem;padding-top:.65rem;border-top:1px solid var(--line);font-weight:800}

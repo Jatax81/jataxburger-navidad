@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111b33">
-<meta name="description" content="Combos navideños de JataxBurger con hamburguesas, mini hot dogs, salchipapas, cola o jugo y caramelos. Arma tu pedido por WhatsApp.">
+<meta name="description" content="Combos navideños desde $5. Arma tu combo de hamburguesa normal o mini con papas fritas y cola o jugo. Haz tu pedido por WhatsApp.">
 <title>Navidad en JataxBurger | Combos navideños</title>
 <link rel="icon" href="assets/logo.webp">
 <link rel="stylesheet" href="style.css">
@@ -25,7 +25,7 @@
         <p class="edition"><span aria-hidden="true">✦</span> Edición navideña</p>
         <h1 id="title">Navidad en<br><em>JataxBurger</em></h1>
         <p class="hero-desc">Elige hamburguesas normales o mini. También tenemos mini hot dogs y salchipapas. Todos los combos incluyen cola o jugo y un detalle de caramelos.</p>
-        <a class="primary" href="#combos">Ver combos navideños</a>
+        <a class="primary" href="#combo-reno" data-view-combo="reno">Arma tu combo por $5</a>
       </div>
       <div class="hero-photo"><img src="assets/hero.webp" alt="Mini hamburguesa con papas fritas, cola y caramelos en una mesa navideña" fetchpriority="high"></div>
     </div>
@@ -60,7 +60,7 @@
   </section>
   <section class="menu shell" id="combos" aria-labelledby="menu-title">
     <div class="menu-head">
-      <div><h2 id="menu-title" tabindex="-1">Combos navideños</h2><p>Mezcla los que quieras en un solo pedido.</p></div>
+      <div><h2 id="menu-title" tabindex="-1">Combos navideños</h2><p>Combos desde <strong>$5</strong>. Elige tus favoritos y agrégalos al mismo pedido.</p></div>
       <div class="filters" aria-label="Filtrar combos">
         <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
         <button type="button" data-filter="hamburguesas" aria-pressed="false">Hamburguesas</button>
@@ -70,7 +70,7 @@
     </div>
     <p class="sr-only" id="filter-status" aria-live="polite"></p>
     <div class="cards" id="cards"></div>
-    <p class="menu-note">Fotos referenciales. Confirma precios y disponibilidad por WhatsApp.</p>
+    <p class="menu-note">Fotos referenciales. Consulta por WhatsApp la disponibilidad y el precio de los combos por cotizar.</p>
   </section>
   <section id="fiestas" class="parties shell" aria-labelledby="party-title">
     <div><h2 id="party-title">¿Organizas una fiesta?</h2><p>Arma un pedido para tu novena, reunión familiar o celebración escolar. Indícanos cuántos niños son y si necesitas servicio a domicilio.</p></div>
@@ -81,7 +81,8 @@
 <dialog id="order" aria-labelledby="order-title">
   <div class="drawer-head"><h2 id="order-title">Mi pedido</h2><form method="dialog"><button aria-label="Cerrar pedido" class="close">×</button></form></div>
   <div id="order-items"></div>
-  <p class="order-note">Solicita el precio y confirma el pedido directamente por WhatsApp.</p>
+  <p class="order-subtotal" id="order-subtotal" hidden></p>
+  <p class="order-note" id="order-note">Confirma la disponibilidad y las opciones de entrega por WhatsApp.</p>
   <a class="primary checkout" id="checkout" target="_blank" rel="noopener noreferrer" hidden>Enviar pedido por WhatsApp</a>
   <button class="continue" type="button" id="continue">Seguir viendo combos</button>
 </dialog>

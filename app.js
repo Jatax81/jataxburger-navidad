@@ -1,5 +1,5 @@
 const combos = [
-  { id: "reno", name: "Burger Reno", type: "individual", photo: "hero", meal: "1 hamburguesa a la parrilla con queso y papas fritas.", burgers: 1, drinks: 1 },
+  { id: "reno", name: "Burger Reno", type: "individual", photo: "hero", meal: "1 hamburguesa a la parrilla con queso y papas fritas.", burgers: 1, drinks: 1, price: 5 },
   { id: "trineo", name: "Mini Hot Dog Trineo", type: "individual", photo: "hotdog", meal: "1 mini hot dog con papas fritas.", drinks: 1 },
   { id: "duende", name: "Salchipapas Duende", type: "individual", photo: "salchi", meal: "1 porción infantil de papas fritas con salchicha en rodajas.", drinks: 1 },
   { id: "doble", name: "Doble Burger Noel", type: "individual", photo: "sliders", meal: "2 hamburguesas a la parrilla con queso y papas fritas.", burgers: 2, drinks: 1 },
@@ -33,16 +33,19 @@ function variantKey(id, regulars, juices) {
   return juices ? `${burgerKey}-jugo-${juices}` : burgerKey;
 }
 
-const variants = combos.flatMap(({id, name, burgers = 0, drinks}) =>
+const variants = combos.flatMap(({id, name, burgers = 0, drinks, price}) =>
   Array.from({length: burgers + 1}, (_, regulars) =>
     Array.from({length: drinks + 1}, (_, juices) => ({
       key: variantKey(id, regulars, juices),
       name,
+      price,
       details: [burgerLabel(burgers, regulars), drinkLabel(drinks, juices)].filter(Boolean).join(" · ")
     }))
   ).flat()
 );
 const variantsByKey = Object.fromEntries(variants.map(variant => [variant.key, variant]));
+
+const dollars = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 0});
 
 const phone = "593958700543";
 const storageKey = "jataxburger-navidad-pedido-v1";
@@ -51,6 +54,8 @@ const order = document.querySelector("#order");
 const items = document.querySelector("#order-items");
 const checkout = document.querySelector("#checkout");
 const count = document.querySelector("#count");
+const orderSubtotal = document.querySelector("#order-subtotal");
+const orderNote = document.querySelector("#order-note");
 let quantities = {};
 let preferredBurgerSize = "mini";
 
@@ -74,7 +79,7 @@ function renderCards(filter) {
     <article class="card" id="combo-${combo.id}">
       <img src="assets/${combo.id === "reno" && preferredBurgerSize === "normal" ? "normal" : combo.photo}.webp" alt="" loading="lazy" width="640" height="420">
       <div class="card-body">
-        <h3 tabindex="-1">${combo.name}</h3>
+        <div class="card-title"><h3 tabindex="-1">${combo.name}</h3><span class="combo-price">${combo.price ? dollars.format(combo.price) : "Por cotizar"}</span></div>
         <p>${combo.meal}</p>
         <p class="included">${combo.drinks === 1 ? "1 bebida y 1 detalle de caramelos" : `${combo.drinks} bebidas y ${combo.drinks} detalles de caramelos`}</p>
         <div class="card-options">
@@ -105,15 +110,25 @@ function renderCards(filter) {
 function renderOrder(focusId, focusChange) {
   const selected = variants.filter(({key}) => quantities[key]);
   count.textContent = selected.reduce((total, {key}) => total + quantities[key], 0);
-  items.innerHTML = selected.length ? selected.map(({key, name, details}) => `
-    <div class="order-line"><div><strong>${name}</strong><p class="order-drinks">${details}</p></div><div class="stepper">
+  items.innerHTML = selected.length ? selected.map(({key, name, details, price}) => `
+    <div class="order-line"><div><strong>${name}</strong><p class="order-drinks">${details} · ${price ? dollars.format(price) + " por combo" : "Por cotizar"}</p></div><div class="stepper">
       <button type="button" data-id="${key}" data-change="-1" aria-label="Quitar una unidad de ${name} con ${details}">−</button>
       <span>${quantities[key]}</span>
       <button type="button" data-id="${key}" data-change="1" aria-label="Añadir una unidad de ${name} con ${details}">+</button>
     </div></div>`).join("") : '<p class="order-note">Tu pedido está vacío. Agrega los combos que quieras.</p>';
+  const subtotal = selected.reduce((total, {key, price}) => total + quantities[key] * (price ?? 0), 0);
+  const includesQuote = selected.some(({price}) => price == null);
+  orderSubtotal.hidden = subtotal === 0;
+  orderSubtotal.textContent = `Subtotal de combos con precio: ${dollars.format(subtotal)}`;
+  orderNote.textContent = includesQuote
+    ? "Confirma el precio de los combos por cotizar y las opciones de entrega por WhatsApp."
+    : "Confirma la disponibilidad y las opciones de entrega por WhatsApp.";
   checkout.hidden = selected.length === 0;
   if (selected.length) {
-    const orderLines = selected.map(({key, name, details}) => `• ${quantities[key]} × ${name} (${details} por combo)`);
+    const orderLines = selected.map(({key, name, details, price}) =>
+      `• ${quantities[key]} × ${name} (${details} por combo) — ${price ? dollars.format(quantities[key] * price) : "por cotizar"}`
+    );
+    if (subtotal) orderLines.push(`Subtotal de combos con precio: ${dollars.format(subtotal)}`);
     checkout.href = whatsapp(["¡Hola, JataxBurger! Quisiera cotizar este pedido navideño:", ...orderLines, "", "¿Me confirman el precio, la disponibilidad y las opciones de entrega?"].join("\n"));
   } else {
     checkout.removeAttribute("href");
@@ -202,13 +217,14 @@ let hoveringSlide = false;
 let timer;
 
 function renderSlide() {
-  const {id, name, photo, meal} = combos[slideIndex];
+  const {id, name, photo, meal, price} = combos[slideIndex];
   slide.setAttribute("aria-label", `${slideIndex + 1} de ${combos.length}`);
   slide.innerHTML = `
     <img src="assets/${photo}.webp" alt="" width="640" height="420">
     <div class="slide-copy">
       <h3>${name}</h3>
       <p>${meal}</p>
+      <p class="slide-price">${price ? dollars.format(price) : "Por cotizar"}</p>
       <a class="primary" href="#combo-${id}" data-view-combo="${id}">Elegir este combo</a>
     </div>`;
 }
@@ -229,20 +245,22 @@ function moveSlide(step) {
 
 showcase.addEventListener("click", event => {
   const step = event.target.closest("[data-combo-step]");
-  const link = event.target.closest("[data-view-combo]");
   if (step) {
     rotating = false;
     moveSlide(Number(step.dataset.comboStep));
     announcement.textContent = `${combos[slideIndex].name}, combo ${slideIndex + 1} de ${combos.length}`;
   }
-  if (link) {
-    event.preventDefault();
-    const id = link.dataset.viewCombo;
-    if (!document.querySelector(`#combo-${id}`)) showCategory("todos");
-    const card = document.querySelector(`#combo-${id}`);
-    card.querySelector("h3").focus({preventScroll: true});
-    card.scrollIntoView({block: "start"});
-  }
+});
+
+document.querySelector("main").addEventListener("click", event => {
+  const link = event.target.closest("[data-view-combo]");
+  if (!link) return;
+  event.preventDefault();
+  const id = link.dataset.viewCombo;
+  if (!document.querySelector(`#combo-${id}`)) showCategory("todos");
+  const card = document.querySelector(`#combo-${id}`);
+  card.querySelector("h3").focus({preventScroll: true});
+  card.scrollIntoView({block: "start"});
 });
 
 play.addEventListener("click", () => {
